@@ -1,0 +1,71 @@
+{
+ "Workflow Action Master": [
+  {
+   "name": "Approve",
+   "workflow_action_name": "Approve"
+  },
+  {
+   "name": "Cancel",
+   "workflow_action_name": "Cancel"
+  },
+  {
+   "name": "Reject",
+   "workflow_action_name": "Reject"
+  },
+  {
+   "name": "Send for Approval",
+   "workflow_action_name": "Send for Approval"
+  },
+  {
+   "name": "Send for Review",
+   "workflow_action_name": "Send for Review"
+  }
+ ],
+ "Workflow State": [
+  {
+   "name": "Approved",
+   "style": "Success",
+   "workflow_state_name": "Approved"
+  },
+  {
+   "name": "Awaiting Approval",
+   "style": "",
+   "workflow_state_name": "Awaiting Approval"
+  },
+  {
+   "name": "Awaiting GM Approval",
+   "style": "Danger",
+   "workflow_state_name": "Awaiting GM Approval"
+  },
+  {
+   "name": "Cancelled",
+   "style": "",
+   "workflow_state_name": "Cancelled"
+  },
+  {
+   "name": "Draft",
+   "style": "",
+   "workflow_state_name": "Draft"
+  },
+  {
+   "name": "Production Manager Approvals",
+   "style": "",
+   "workflow_state_name": "Production Manager Approvals"
+  },
+  {
+   "name": "Rejected",
+   "style": "Danger",
+   "workflow_state_name": "Rejected"
+  },
+  {
+   "name": "Sales Manager Approval",
+   "style": "Warning",
+   "workflow_state_name": "Sales Manager Approval"
+  },
+  {
+   "name": "Stocks and Inventory Manager Approval",
+   "style": "Warning",
+   "workflow_state_name": "Stocks and Inventory Manager Approval"
+  }
+ ]
+}

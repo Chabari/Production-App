@@ -1,0 +1,37 @@
+{
+ "actions": [],
+ "creation": "2026-02-26 05:05:30.818285",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "bom_table"
+ ],
+ "fields": [
+  {
+   "fieldname": "bom_table",
+   "fieldtype": "Table",
+   "label": "BOM Table",
+   "options": "BOM Selector Item"
+  }
+ ],
+ "in_create": 1,
+ "links": [],
+ "modified": "2026-02-26 05:19:34.284176",
+ "modified_by": "Administrator",
+ "module": "Production Kit",
+ "name": "BOM Selector",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
