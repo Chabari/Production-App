@@ -10,7 +10,40 @@
 import json
 
 import frappe
-from frappe.utils import flt, nowdate
+from frappe import _
+from frappe.utils import flt, now_datetime, nowdate
+
+
+def _po_item_row(item_code, bom_no, planned_qty):
+    """A po_items row with every field Production Plan Item requires.
+
+    stock_uom (labelled "UOM") is mandatory on Production Plan Item but has no
+    fetch_from, so rows appended in Python must set it themselves - the form
+    only fills it when an item is picked by hand.
+    """
+    item = frappe.get_cached_value("Item", item_code, ["stock_uom", "description"], as_dict=True)
+    if not item:
+        frappe.throw(_("Item {0} not found").format(item_code))
+    return {
+        "item_code": item_code,
+        "bom_no": bom_no,
+        "planned_qty": flt(planned_qty),
+        "stock_uom": item.stock_uom,
+        "description": item.description,
+        "planned_start_date": now_datetime(),
+        "include_exploded_items": 0,
+    }
+
+
+def _bom_for_item(item_code, bom_no=None):
+    """The submitted, active BOM to plan with: the one chosen in the dialog
+    (normally the item's default BOM), else the item's default BOM."""
+    for candidate in (bom_no, frappe.db.get_value("Item", item_code, "default_bom")):
+        if candidate and frappe.db.exists(
+            "BOM", {"name": candidate, "item": item_code, "is_active": 1, "docstatus": 1}
+        ):
+            return candidate
+    frappe.throw(_("Item {0} has no active, submitted BOM").format(item_code))
 
 
 
@@ -64,12 +97,9 @@ def make_production_plan(**args):
     for bom in bom_items:
         xbom = frappe.get_doc('BOM', bom.get('bom_no'))
         item_code = xbom.item
-        po_items.append({
-            'item_code': item_code,
-            'bom_no': bom.get('bom_no'),
-            'bom_title': bom.get('bom_title') or bom.get('custom_bom_title'),
-            'planned_qty': bom.get('bom_qty')
-        })
+        row = _po_item_row(item_code, bom.get('bom_no'), bom.get('bom_qty'))
+        row['include_exploded_items'] = 1  # core default; this path always had it
+        po_items.append(row)
 
     # Create Production Plan doc
     pp = frappe.new_doc('Production Plan')
@@ -124,21 +154,13 @@ def populate_production_plan_items(**args):
     pp.ignore_existing_ordered_qty = 1
 
     for item in items:
-        bom_details = frappe.db.get_all('BOM',
-            filters={
-                'item': item.get('item_code'),
-                'is_active': 1
-            },
-            fields=['item', 'quantity', 'is_active', 'custom_bom_title', 'name']
-        )
-        for bom in bom_details:
-            pp.append('po_items', {
-                'item_code': item.get('item_code'),
-                'bom_no': bom.get('name'),
-                'planned_qty': flt(item.get('qty')),
-                'bom_title': bom.get('bom_title') or bom.get('custom_bom_title'),
-                'include_exploded_items': 0,
-            })
+        # One row per selected item, on the BOM shown in the dialog. (Adding a
+        # row for every active BOM planned the qty once per BOM, and included
+        # draft BOMs that Work Orders cannot be made from.)
+        item_code = item.get('item_code')
+        pp.append('po_items', _po_item_row(
+            item_code, _bom_for_item(item_code, item.get('bom_no')), item.get('qty')
+        ))
 
     pp.save(ignore_permissions=True)
 
@@ -182,12 +204,7 @@ def populate_production_plan_items(**args):
     current_po_keys = {(row.item_code, row.bom_no) for row in pp.po_items}
     for (item_code, bom_no), planned_qty in aggregated_qty.items():
         if (item_code, bom_no) not in current_po_keys:
-            pp.append('po_items', {
-                'item_code': item_code,
-                'bom_no': bom_no,
-                'planned_qty': flt(planned_qty),
-                'include_exploded_items': 0,
-            })
+            pp.append('po_items', _po_item_row(item_code, bom_no, planned_qty))
             current_po_keys.add((item_code, bom_no))
 
     pp.save(ignore_permissions=True)
